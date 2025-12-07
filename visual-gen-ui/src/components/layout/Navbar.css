@@ -1,0 +1,56 @@
+.navbar {
+  position: sticky;
+  top: var(--space-4);
+  z-index: 100;
+  margin: var(--space-4) var(--space-4) 0;
+  border-radius: var(--radius-full);
+}
+
+.navbar-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  font-family: var(--font-family-display);
+}
+
+.brand-logo {
+  font-size: 1.5rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: var(--space-6);
+  background: rgba(0,0,0,0.2);
+  padding: var(--space-1) var(--space-1);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+}
+
+.nav-item {
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-full);
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.nav-item:hover {
+  color: var(--text-primary);
+}
+
+.nav-item.active {
+  color: var(--text-on-accent);
+  background: var(--bg-panel-hover);
+  background: var(--accent-primary); /* Simple active state for now */
+  box-shadow: var(--shadow-sm);
+}
