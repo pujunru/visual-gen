@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Pure White Base */
+    --background: 0 0% 100%;
+    /* Dark text for contrast */
+    --foreground: 240 10% 3.9%;
+    
+    /* White cards with subtle border */
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    
+    /* Deep Black Primary */
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    
+    /* Soft Grays */
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    
+    --radius: 1rem; /* More rounded */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+}
+
+/* Copilot-inspired Mesh Gradient */
+.bg-mesh {
+  background-color: #fdfdfd;
+  background-image: 
+    radial-gradient(at 0% 0%, hsla(250, 90%, 96%, 1) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, hsla(280, 80%, 96%, 1) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, hsla(200, 80%, 96%, 1) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, hsla(30, 80%, 98%, 1) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, hsla(260, 60%, 97%, 1) 0px, transparent 50%);
+  background-attachment: fixed;
+}

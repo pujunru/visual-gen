@@ -3,64 +3,74 @@
 ## 1. Overview
 
 ### 1.1 Product Summary
-An AI-powered image generation system that allows users to create new images by providing a text prompt along with example images. The system analyzes the visual characteristics of the example images and generates a new image that follows the prompt while maintaining stylistic consistency with the provided examples.
+An AI-powered image generation system that allows users to create and utilize persistent **"Style Models"** (Design Systems). Users can feed a model with a curated set of example images to define a specific visual style (like a company's brand guidelines or an illustrator's signature style). Once established, this "Design System Model" allows for rapid, consistent image generation without the need to manually upload references or fine-tune style prompts for every single request.
 
 ### 1.2 Target Users
-- Content creators and digital artists
-- Marketing professionals
-- Product designers
-- Social media managers
-- E-commerce businesses needing consistent product imagery
-- Anyone needing AI-generated images with specific visual styles
+- **Design System Teams**: Defining and maintaining consistent brand visuals.
+- Content creators and digital artists looking to build their own "AI Illustrator".
+- Marketing professionals needing strict brand adherence.
+- Product designers.
+- Social media managers.
+- E-commerce businesses needing cohesive product catalogs.
 
 ### 1.3 Goals
-- Enable users to generate images with consistent visual style by providing examples
-- Simplify the image generation process by reducing complex prompt engineering
-- Provide intuitive visual reference-based generation
-- Support various use cases from style transfer to product variations
+- **Efficiency**: Save execution time by eliminating repetitive manual setup (uploading examples, tweaking prompts) for every generation.
+- **Consistency**: Ensure all generated visuals adhere strictly to a pre-defined style (the "Design System").
+- **Scalability**: Allow teams to share and reuse a centralized "Style Model".
+- **Simplicity**: "Select Model -> Type Prompt -> Get Result" workflow.
 
 ---
 
 ## 2. Core Feature
 
-### 2.1 Prompt-Based Generation with Example Images
+### 2.1 Persistent Style Models (The "Digital Illustrator")
 
-**Description:** Users provide a text prompt describing what they want to generate, along with one or more example images that demonstrate the desired visual style, composition, or characteristics.
+**Description:** The core feature is the ability to create, save, and reuse "Style Models". A Style Model is created by "feeding" the system a set of stylistic examples (e.g., 10-20 images of a specific illustration style or brand asset). The system "learns" this style and saves it as a reusable profile.
 
-### 2.2 User Workflow
+**Analogy:** It acts like a Design System tool or a hired illustrator who already knows your style guidelines. You don't explain the style every time; you just say "draw a cat," and they draw it in *your* style.
 
-1. **Input Text Prompt**
-   - User enters a description of the desired image
-   - Support for natural language descriptions
-   - Prompt length guidance (character/token limits)
+### 2.2 User Workflows
 
-2. **Upload Example Images**
-   - User uploads 1-5 example images
-   - Images serve as visual reference for style, composition, lighting, color palette, etc.
-   - System analyzes visual characteristics from examples
+#### 2.2.1 Workflow A: Creating a Design System (Style Model)
+1.  **Feed Examples**: User uploads a set of reference images to define the style.
+2.  **Inference & Analysis**: System identifies common visual elements (palette, stroke style, lighting, composition) and creates a preliminary style profile.
+3.  **Tune & Configure**: User reviews the inferred style. They can:
+    - Adjust influence weights of specific images.
+    - Exclude outlier traits.
+    - Generate preview thumbnails to verify the style consistency.
+    - Refine text configurations (trigger words).
+4.  **Save Design System**:
+    -   **Name the Model**: Assign a recognizable name (e.g., "Q4 Campaign Style").
+    -   **Add Description**: Add context or usage guidelines (e.g., "Use for social media posts only").
+    -   **Finalize**: System saves the model to the user's library.
 
-3. **Generate New Image**
-   - System combines text prompt with visual analysis of example images
-   - AI model generates new image based on both inputs
-   - User receives generated image(s)
+#### 2.2.2 Workflow B: Generating Content (Daily Usage)
+1.  **Select Design System**: User chooses a pre-existing model (e.g., "Company Linked Design System").
+2.  **Input Text Prompt**: User enters a simple description (e.g., "Team meeting in a modern office").
+3.  **Generate**: The system applies the selected model's specific style to the prompt. No manual style prompting or reference uploading is needed at this stage.
 
 ### 2.3 Functional Requirements
 
-#### 2.3.1 Prompt Input
-- Text area for prompt entry
-- Character/token counter
-- Prompt validation and sanitization
-- Support for multi-line descriptions
-- Optional: Prompt suggestions or templates
+#### 2.3.1 Style Model Management
+- **Creation & Tuning Interface**:
+    - **Upload Zone**: Bulk upload of reference images.
+    - **Inference Dashboard**:
+        - Visual breakdown of detected style elements.
+        - **Tuning Controls**: Sliders/Inputs to adjust style strength, color adherence, and composition strictness.
+        - **Preview Generator**: Rapidly generate test samples to validate the model *before* saving.
+    - **Save Action**: 
+        - Input field for **Model Name**.
+        - Text area for **Model Description/Usage Notes**.
+        - Finalize button to save to library.
+- **Model Library**:
+    - List of available Style Models.
+    - Preview thumbnails for each model.
+    - Edit/Update capabilities (re-enter tuning mode).
 
-#### 2.3.2 Example Image Upload
-- Support multiple image uploads (1-5 images)
-- Accepted formats: JPG, PNG, WebP, GIF
-- File size limits (e.g., max 10MB per image)
-- Image preview before generation
-- Ability to remove/replace uploaded images
-- Drag-and-drop upload support
-- Optional: Image quality validation (minimum resolution, aspect ratio checks)
+#### 2.3.2 Generation Interface
+- **Model Selector**: Dropdown or Grid to select the active "Design System" model.
+- **Prompt Input**: Text area for the subject matter.
+- **Override/One-off Support**: Option to *add* specific references for a single generation if needed (on top of the base model), but not required.
 
 #### 2.3.3 Generation Configuration
 - Number of output images to generate (1-4)
@@ -89,48 +99,32 @@ An AI-powered image generation system that allows users to create new images by 
 ### 3.1 Main Interface Components
 
 #### 3.1.1 Navigation
-- Clear navigation structure
-- Access to Generate, Gallery, and History sections
-- User account/settings access
+- **Model Studio**: For creating and managing Design Systems / Style Models.
+- **Workstation (Generate)**: For daily image creation using existing models.
+- **Gallery**: Archive of previous creations.
 
-#### 3.1.2 Generation Page
+#### 3.1.2 Model Studio (New Page)
+- **Create New Style**:
+    - Upload zone for "Training Data" (multiple images).
+    - Status dashboard for model readiness.
+- **My Models**:
+    - Grid view of custom styles with visual previews.
+
+#### 3.1.3 Workstation (Generation Page)
+**Configuration Bar:**
+- **"Design System" Selector**: Prominent dropdown/carousel to pick the active Style Model. Crucial for the "save time" goal.
+- **Visual Feedback**: Shows a sample or icon of the currently selected style.
+
 **Prompt Section:**
-- Large, prominent text input area
-- Character counter
-- Clear label and placeholder text
-- Real-time validation feedback
-
-**Example Images Section:**
-- Upload area with visual affordance
-- Grid display of uploaded images
-- Individual image preview with remove option
-- Upload progress indicators
-- Clear instructions on image requirements
-
-**Configuration Section:**
-- Output image count selector
-- Aspect ratio/dimension options
-- Model selection dropdown (if applicable)
-- Advanced options (collapsible/toggle)
+- Simple text input: "What do you want to see?" (The style is already handled).
 
 **Action Area:**
-- Primary "Generate" button (prominent CTA)
-- Clear/reset functionality
-- Cost estimation display (if applicable)
-
-#### 3.1.3 Results View
-- Generated image display (grid or carousel)
-- Loading state with progress indicator
-- Image action buttons (Download, Regenerate, Save, Share)
-- Reference section showing original prompt and example images
-- Error state display with helpful messaging
+- "Generate" button.
+- Optional: "Advanced" toggle to verify which model is active.
 
 #### 3.1.4 Gallery/History
-- View past generations
-- Search and filter capabilities
-- Thumbnail grid view
-- Sorting options (date, favorites, etc.)
-- Bulk actions (delete, download)
+- View images grouped by the "Style Model" used.
+- Search by prompt or style name.
 
 ### 3.2 Responsive Design
 - Mobile-optimized interface
@@ -217,10 +211,10 @@ An AI-powered image generation system that allows users to create new images by 
 ### 5.1 Required Capabilities
 
 The AI model(s) integrated must support:
-- **Image-to-Image Generation:** Generate new images based on example images
-- **Text-to-Image with Reference:** Combine text prompts with visual references
-- **Style Transfer:** Extract and apply visual style from examples
-- **Composition Guidance:** Use examples to inform layout and composition
+- **Custom Style Models (LoRA/Fine-tuning):** Ability to train or adapt models based on a dataset of images to permanently learn a style.
+- **Text-to-Image with Strong Style Adherence:** Generate images that strictly follow the learned style model.
+- **Image-to-Image Generation (Optional):** For refining specific assets.
+- **Composition Guidance:** Use examples to inform layout and composition (ControlNet integration).
 
 ### 5.2 Supported Models
 
@@ -520,25 +514,18 @@ The AI model(s) integrated must support:
 
 ### 12.1 Example Use Cases
 
-**Use Case 1: Product Variations**
-- User uploads 3 example images of their product (red sneakers)
-- Prompt: "blue and white color scheme"
-- Result: New images of the product in blue and white
+**Use Case 1: The Design System Team**
+- **Setup**: Team uploads 50 images from their official "Blue Tech" brand guidelines to create the "Blue Tech Model".
+- **Usage**: A social media manager selects "Blue Tech Model" and types "Employee hand shake".
+- **Result**: An image perfectly matching the brand colors and illustration style, without the manager needing to find reference files.
 
-**Use Case 2: Style Consistency**
-- User uploads 2 images with watercolor illustration style
-- Prompt: "a cat sitting on a windowsill"
-- Result: Watercolor-style illustration of a cat on a windowsill
+**Use Case 2: The Illustrator**
+- **Setup**: Artist uploads their portfolio to creating "My Signature Style".
+- **Usage**: Artist types "Cyberpunk city" to quickly get a base concept in their own style.
 
-**Use Case 3: Scene Composition**
-- User uploads example images of flat lay photography
-- Prompt: "coffee, laptop, and notebook"
-- Result: Flat lay style image with the specified items
-
-**Use Case 4: Character Consistency**
-- User uploads images of a brand mascot character
-- Prompt: "mascot character playing basketball"
-- Result: New image with consistent character in new pose
+**Use Case 3: Consistent Product Catalog**
+- **Setup**: E-commerce admin creates "Studio White Background" model.
+- **Usage**: Uploads rough photo of a shoe -> Generates clean studio version using the model.
 
 ### 12.2 Example Workflow
 
