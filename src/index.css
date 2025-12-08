@@ -4,40 +4,38 @@
 
 @layer base {
   :root {
-    /* Pure White Base */
-    --background: 0 0% 100%;
-    /* Dark text for contrast */
-    --foreground: 240 10% 3.9%;
+    /* Backgrounds */
+    --background: 220 50% 98%; /* Very soft cool white */
+    --foreground: 222 15% 25%;
     
-    /* White cards with subtle border */
+    /* Glass Cards */
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 222 15% 30%;
     
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
+    --popover-foreground: 222 15% 30%;
     
-    /* Deep Black Primary */
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
+    /* Primary Action Color - Pastel Indigo */
+    --primary: 240 60% 70%; 
+    --primary-foreground: 0 0% 100%;
     
-    /* Soft Grays */
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
+    --secondary: 180 30% 96%; /* Pastel Mint Shadow */
+    --secondary-foreground: 180 40% 40%;
     
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted: 220 20% 96%;
+    --muted-foreground: 220 10% 60%;
     
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    --accent: 14 90% 88%; /* Pastel Peach */
+    --accent-foreground: 14 40% 40%;
     
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
+    --border: 220 30% 94%;
+    --input: 220 30% 94%;
+    --ring: 240 60% 80%;
     
-    --radius: 1rem; /* More rounded */
+    --radius: 2rem; /* Super Rounded */
   }
 }
 
@@ -47,18 +45,51 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Inter', sans-serif;
   }
 }
 
-/* Copilot-inspired Mesh Gradient */
+/* 
+  Glassmorphism Utilities 
+  Based on reference: 
+  - Soft pastel mesh background 
+  - Thick frosted glass panels 
+  - Glossy top/left highlights 
+*/
+
+/* Copilot-inspired Pastel Mesh Gradient */
 .bg-mesh {
   background-color: #fdfdfd;
   background-image: 
-    radial-gradient(at 0% 0%, hsla(250, 90%, 96%, 1) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, hsla(280, 80%, 96%, 1) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, hsla(200, 80%, 96%, 1) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, hsla(30, 80%, 98%, 1) 0px, transparent 50%),
-    radial-gradient(at 50% 50%, hsla(260, 60%, 97%, 1) 0px, transparent 50%);
+    radial-gradient(at 10% 20%, hsla(280, 70%, 90%, 0.5) 0px, transparent 40%), /* Pastel Lavender */
+    radial-gradient(at 90% 10%, hsla(190, 70%, 88%, 0.5) 0px, transparent 40%), /* Pastel Sky */
+    radial-gradient(at 30% 80%, hsla(330, 80%, 92%, 0.4) 0px, transparent 40%), /* Pastel Pink */
+    radial-gradient(at 70% 80%, hsla(40, 90%, 88%, 0.4) 0px, transparent 40%);  /* Pastel Cream/Yellow */
   background-attachment: fixed;
+}
+
+/* The Main Glass Card Effect */
+.glass-panel {
+  @apply bg-white/40 backdrop-blur-xl border border-white/40 shadow-xl shadow-teal-900/5;
+  box-shadow: 
+    inset 1px 1px 0px 0px rgba(255, 255, 255, 0.7),
+    inset -1px -1px 0px 0px rgba(0, 0, 0, 0.02),
+    0 10px 40px -10px rgba(0, 50, 60, 0.05);
+}
+
+/* Input Fields Glass Style */
+.glass-input {
+  @apply bg-white/50 border-white/50 focus:bg-white/80 transition-all shadow-sm;
+  box-shadow: inset 2px 2px 4px 0px rgba(0, 0, 0, 0.02);
+}
+
+/* Button Glass Style */
+.glass-button {
+  @apply bg-gradient-to-b from-white/60 to-white/40 border border-white/60 hover:bg-white/80 shadow-sm active:scale-95 transition-all text-slate-700 font-medium;
+}
+
+/* Primary Action Button (White Glass - Enhanced Visibility) */
+.glass-button-primary {
+  @apply bg-white/90 hover:bg-white text-slate-900 border border-white/80 shadow-xl shadow-black/10 hover:shadow-black/15 hover:scale-[1.02] active:scale-95 transition-all font-bold;
+  backdrop-filter: blur(12px);
 }

@@ -14,7 +14,7 @@ interface GenerationConfigProps {
 }
 
 export function GenerationConfigPanel({ config, onConfigChange }: GenerationConfigProps) {
-  const ratios: { value: AspectRatio; icon: any; label: string }[] = [
+  const ratios: { value: AspectRatio; icon: React.ElementType; label: string }[] = [
     { value: '1:1', icon: Square, label: 'Square' },
     { value: '16:9', icon: RectangleHorizontal, label: 'Landscape' },
     { value: '9:16', icon: RectangleVertical, label: 'Portrait' },

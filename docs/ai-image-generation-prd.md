@@ -59,12 +59,14 @@ An AI-powered image generation system that allows users to create and utilize pe
         - **Tuning Controls**: Sliders/Inputs to adjust style strength, color adherence, and composition strictness.
         - **Preview Generator**: Rapidly generate test samples to validate the model *before* saving.
     - **Save Action**: 
-        - Input field for **Model Name**.
-        - Text area for **Model Description/Usage Notes**.
-        - Finalize button to save to library.
-- **Model Library**:
-    - List of available Style Models.
-    - Preview thumbnails for each model.
+        - Input field for- **Generation Configuration**:
+    - **Aspect Ratio**: Portrait (9:16) for mobile, Landscape (16:9) for desktop/web.
+    - **Theme Mode**: Light Mode or Dark Mode (influences color palette and background).
+    - **Model Selection**: Choose from saved Design System models.
+- **Drive Export (Engineering Handoff)**:
+    - View generated assets in a staging area.
+    - "Upload to Drive" action to export assets for Android/iOS teams.
+    - Simulates cloud storage integration.humbnails for each model.
     - Edit/Update capabilities (re-enter tuning mode).
 
 #### 2.3.2 Generation Interface

@@ -4,9 +4,11 @@ import { Button } from '../components/ui/Button'
 import { Textarea } from '../components/ui/Textarea'
 import { ImageUploader } from '../components/features/ImageUploader'
 import { motion, AnimatePresence } from 'framer-motion'
+import { PageLayout } from '../layouts/PageLayout'
 import { cn } from '../lib/utils'
 import { Dialog } from '../components/ui/Dialog'
 import { useNavigate } from 'react-router-dom'
+import { api } from '../services/api'
 
 export function ModelStudioPage() {
   const [step, setStep] = useState<1 | 2 | 3>(1)
@@ -14,7 +16,9 @@ export function ModelStudioPage() {
   const [modelDescription, setModelDescription] = useState('')
   const [images, setImages] = useState<File[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
   const [showSuccessModal, setShowSuccessModal] = useState(false)
+  const [analyzedTags, setAnalyzedTags] = useState<string[]>([])
   const navigate = useNavigate()
   
   // Mock Tuning Params
@@ -24,24 +28,62 @@ export function ModelStudioPage() {
     compositionStrictness: 0.5
   })
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (step === 1) {
+      if (images.length === 0) return;
+      
       setIsProcessing(true)
-      // Simulate inference
-      setTimeout(() => {
+      try {
+        // Prepare base64 images
+        const imagePromises = images.map(file => {
+            return new Promise<string>((resolve) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result as string);
+              reader.readAsDataURL(file);
+            });
+        });
+        const base64Images = await Promise.all(imagePromises);
+
+        // Call backend analysis
+        const analysis = await api.analyzeStyle(base64Images);
+        
+        setModelDescription(analysis.description);
+        setAnalyzedTags(analysis.tags);
+        
+        setStep(2);
+      } catch (error) {
+        console.error("Analysis failed", error);
+        // Error is handled by global toast, stay on step 1
+      } finally {
         setIsProcessing(false)
-        setStep(2)
-      }, 1500)
+      }
     } else if (step === 2) {
       setStep(3)
     }
   }
 
-  const handleSave = () => {
-    // Simulate save duration
-    setTimeout(() => {
-        setShowSuccessModal(true)
-    }, 500)
+  const handleSave = async () => {
+    setIsSaving(true)
+    try {
+      // Convert images to base64 for key-value storage in this demo
+      const imagePromises = images.map(file => {
+        return new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(file);
+        });
+      });
+      
+      const base64Images = await Promise.all(imagePromises);
+      
+      await api.createStyleModel(modelName, modelDescription, base64Images);
+      setShowSuccessModal(true);
+    } catch (error) {
+      console.error("Failed to save model", error)
+      // Error handled by global toast
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   const handleGoToWorkstation = () => {
@@ -61,36 +103,14 @@ export function ModelStudioPage() {
           colorFidelity: 0.9,
           compositionStrictness: 0.5
       })
+      setShowSuccessModal(false)
   }
 
   return (
-    <div className="max-w-[1200px] mx-auto h-full flex flex-col p-6 overflow-hidden">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-            <div>
-               <h1 className="text-3xl font-bold tracking-tight">Model Studio</h1>
-               <p className="text-muted-foreground mt-1">Create and tune your personal Design System models.</p>
-            </div>
-            
-            {/* Step Indicators */}
-            <div className="flex items-center gap-2">
-                {[1, 2, 3].map((s) => (
-                    <div key={s} className="flex items-center">
-                        <div className={cn(
-                            "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all",
-                            step >= s 
-                                ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25" 
-                                : "bg-muted text-muted-foreground"
-                        )}>
-                            {step > s ? <Check className="w-4 h-4"/> : s}
-                        </div>
-                        {s < 3 && <div className={cn("w-12 h-0.5 mx-2 bg-muted", step > s && "bg-primary")} />}
-                    </div>
-                ))}
-            </div>
-        </div>
-
+    <PageLayout 
+        title="Style Model" 
+        description="Create and tune your personal Design System models."
+    >
         {/* Content Area */}
         <div className="flex-1 flex gap-8 overflow-hidden">
             
@@ -98,7 +118,7 @@ export function ModelStudioPage() {
                 {step === 1 && (
                     <motion.div 
                         key="step1"
-                        initial={{ opacity: 0, x: -20 }}
+                        initial={{ opacity: 0 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -20 }}
                         className="w-full h-full flex flex-col"
@@ -106,7 +126,7 @@ export function ModelStudioPage() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 h-full">
                             {/* Left: Instructions */}
                             <div className="space-y-6">
-                                <div className="p-6 rounded-3xl bg-white/60 border border-white/20 backdrop-blur-lg shadow-soft">
+                                <div className="p-6 rounded-3xl glass-panel">
                                     <h3 className="text-xl font-semibold mb-4">1. Define your Style</h3>
                                     <p className="text-muted-foreground mb-4">
                                         Upload 5-10 images that represent the visual style you want to capture. 
@@ -131,7 +151,7 @@ export function ModelStudioPage() {
 
                             {/* Right: Upload */}
                             <div className="h-full flex flex-col gap-4">
-                                <div className="flex-1 rounded-3xl bg-white/40 border border-white/20 backdrop-blur-lg shadow-soft p-6 flex flex-col">
+                                <div className="flex-1 rounded-3xl glass-panel p-6 flex flex-col">
                                     <ImageUploader 
                                         images={images} 
                                         onImagesChange={setImages} 
@@ -139,7 +159,7 @@ export function ModelStudioPage() {
                                 </div>
                                 <Button 
                                     size="lg" 
-                                    className="w-full rounded-full h-14 text-lg"
+                                    className="w-full rounded-full h-14 text-lg glass-button-primary border-0"
                                     onClick={handleNext}
                                     disabled={images.length === 0}
                                     isLoading={isProcessing}
@@ -163,7 +183,7 @@ export function ModelStudioPage() {
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 h-full">
                             {/* Controls */}
                             <div className="lg:col-span-1 space-y-6">
-                                <div className="p-6 rounded-3xl bg-white/60 border border-white/20 backdrop-blur-lg shadow-soft space-y-6">
+                                <div className="p-6 rounded-3xl glass-panel space-y-6">
                                     <div className="flex items-center gap-2 mb-2">
                                         <Sliders className="w-5 h-5 text-primary" />
                                         <h3 className="text-xl font-semibold">Tuning</h3>
@@ -216,18 +236,20 @@ export function ModelStudioPage() {
                                     <div className="pt-4 border-t border-white/20">
                                         <h4 className="text-sm font-bold uppercase text-muted-foreground mb-2">Detected Tags</h4>
                                         <div className="flex flex-wrap gap-2">
-                                            {["vector", "flat-design", "blue-palette", "minimal"].map(tag => (
-                                                <span key={tag} className="px-2 py-1 bg-white/50 rounded-md text-xs font-medium border border-white/20">
+                                            {analyzedTags.length > 0 ? analyzedTags.map(tag => (
+                                                <span key={tag} className="px-2 py-1 bg-white/50 rounded-md text-xs font-medium border border-white/20 text-slate-700">
                                                     #{tag}
                                                 </span>
-                                            ))}
+                                            )) : (
+                                                <span className="text-xs text-muted-foreground italic">No tags detected</span>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
 
                                 <Button 
                                     size="lg" 
-                                    className="w-full rounded-full h-14 text-lg"
+                                    className="w-full rounded-full h-14 text-lg glass-button-primary border-0"
                                     onClick={() => setStep(3)}
                                 >
                                     Confirm Tuning
@@ -236,7 +258,7 @@ export function ModelStudioPage() {
                             </div>
 
                             {/* Preview */}
-                            <div className="lg:col-span-2 rounded-3xl bg-white/40 border border-white/20 backdrop-blur-lg shadow-soft p-6 flex flex-col relative overflow-hidden">
+                            <div className="lg:col-span-2 rounded-3xl glass-panel p-6 flex flex-col relative overflow-hidden">
                                 <div className="absolute inset-0 bg-mesh opacity-30 -z-10" />
                                 <h3 className="font-bold text-muted-foreground uppercase tracking-wide mb-4">Inference Preview</h3>
                                 
@@ -267,9 +289,9 @@ export function ModelStudioPage() {
                         animate={{ opacity: 1, scale: 1 }}
                         className="w-full h-full flex flex-col items-center justify-center"
                     >
-                        <div className="max-w-md w-full p-8 rounded-3xl bg-white/80 border border-white/20 backdrop-blur-xl shadow-2xl space-y-6">
+                        <div className="max-w-md w-full p-8 rounded-3xl glass-panel space-y-6">
                              <div className="text-center">
-                                <div className="w-16 h-16 bg-primary/10 text-primary rounded-full mx-auto flex items-center justify-center mb-4">
+                                <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full mx-auto flex items-center justify-center mb-4">
                                     <Check className="w-8 h-8" />
                                  </div>
                                 <h2 className="text-2xl font-bold">Finalize Model</h2>
@@ -308,6 +330,7 @@ export function ModelStudioPage() {
                                     className="w-full rounded-full h-12 shadow-lg shadow-primary/20" 
                                     onClick={handleSave}
                                     disabled={!modelName}
+                                    isLoading={isSaving}
                                 >
                                     Save to Library
                                  </Button>
@@ -321,29 +344,45 @@ export function ModelStudioPage() {
             </AnimatePresence>
         </div>
 
+        {/* Bottom Step Indicators */}
+        <div className="mt-8 flex justify-center">
+            <div className="flex items-center gap-2 bg-white/40 backdrop-blur-md p-3 rounded-full border border-white/20 shadow-sm">
+                {[1, 2, 3].map((s) => (
+                    <div key={s} className="flex items-center">
+                        <div className={cn(
+                            "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all",
+                            step >= s 
+                                ? "bg-white text-slate-900 shadow-md" 
+                                : "bg-white/20 text-muted-foreground"
+                        )}>
+                            {step > s ? <Check className="w-4 h-4"/> : s}
+                        </div>
+                        {s < 3 && <div className={cn("w-12 h-0.5 mx-2 bg-black/5", step > s && "bg-black/20")} />}
+                    </div>
+                ))}
+            </div>
+        </div>
+
         {/* Success Modal */}
         <Dialog isOpen={showSuccessModal} onClose={() => setShowSuccessModal(false)}>
-            <div className="p-8 flex flex-col items-center text-center space-y-6">
-                <div className="w-20 h-20 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center">
-                   <Check className="w-10 h-10" />
+            <div className="flex flex-col items-center text-center p-6 bg-white/90 backdrop-blur-xl border-white/40 rounded-3xl">
+                <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mb-4">
+                    <Check className="w-8 h-8 text-emerald-600" />
                 </div>
-                <div>
-                  <h2 className="text-2xl font-bold tracking-tight">Model Saved Successfully!</h2>
-                  <p className="text-muted-foreground mt-2 text-balance">
-                      "{modelName}" has been added to your design library and is ready for use.
-                  </p>
-                </div>
-                
-                <div className="flex flex-col gap-3 w-full max-w-xs">
+                <h2 className="text-2xl font-bold text-slate-900 mb-2">Model Saved!</h2>
+                <p className="text-muted-foreground mb-6">
+                    "{modelName}" has been successfully added to your library. It is now available in the Asset Generator.
+                </p>
+                <div className="flex flex-col w-full gap-3">
                     <Button size="lg" className="w-full rounded-full" onClick={handleGoToWorkstation}>
-                        Open Workstation
+                        Open Asset Generator
                     </Button>
-                    <Button variant="ghost" className="w-full" onClick={handleCreateAnother}>
+                    <Button variant="outline" className="w-full rounded-full" onClick={handleCreateAnother}>
                         Create Another Model
                     </Button>
                 </div>
             </div>
         </Dialog>
-    </div>
+      </PageLayout>
   )
 }

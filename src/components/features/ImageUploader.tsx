@@ -107,7 +107,7 @@ export function ImageUploader({ images, onImagesChange, maxImages = 5 }: ImageUp
               />
               <Upload className="w-8 h-8 text-muted-foreground mb-2" />
               <span className="text-xs text-center text-muted-foreground">
-                <span className="font-semibold text-primary">Click to upload</span> or drag and drop
+                <span className="font-semibold text-primary">Click to upload</span>
               </span>
             </label>
           </div>

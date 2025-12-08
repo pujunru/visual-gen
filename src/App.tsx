@@ -12,7 +12,7 @@ function App() {
           <Route index element={<Navigate to="/generate" replace />} />
           <Route path="generate" element={<GeneratePage />} />
           <Route path="models" element={<ModelStudioPage />} />
-          <Route path="library" element={<GalleryPage />} />
+          <Route path="upload" element={<GalleryPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

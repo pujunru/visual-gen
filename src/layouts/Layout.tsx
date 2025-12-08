@@ -1,20 +1,21 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { LayoutGrid, ImagePlus, Palette, UserCircle } from 'lucide-react'
+import { ImagePlus, Palette, UserCircle, CloudUpload } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { motion } from 'framer-motion'
+import { ToastContainer } from '../components/ui/ToastContainer';
 
 export function Layout() {
   const location = useLocation()
   
   const navItems = [
-    { icon: ImagePlus, label: 'Workstation', href: '/generate' },
-    { icon: Palette, label: 'Model Studio', href: '/models' },
-    { icon: LayoutGrid, label: 'Gallery', href: '/library' },
+    { icon: ImagePlus, label: 'Asset Generator', href: '/generate' },
+    { icon: Palette, label: 'Style Model', href: '/models' },
+    { icon: CloudUpload, label: 'Upload to Drive', href: '/upload' },
   ]
 
   return (
     <div className="flex h-screen w-full bg-mesh text-foreground font-sans overflow-hidden relative">
-      <main className="flex-1 flex flex-col min-w-0 relative w-full h-full pb-24">
+      <main className="flex-1 flex flex-col min-w-0 relative w-full h-full">
          <Outlet />
       </main>
 
@@ -26,8 +27,8 @@ export function Layout() {
           className="flex items-center gap-2 p-2 rounded-full bg-white/20 backdrop-blur-2xl border border-white/20 shadow-2xl shadow-indigo-500/10"
         >
            {/* Logo/Home */}
-           <Link to="/generate" className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-violet-600 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/20 mr-2 hover:scale-105 transition-transform">
-              V
+           <Link to="/generate" className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-200 to-rose-200 flex items-center justify-center text-slate-700 font-bold shadow-lg shadow-indigo-500/10 mr-2 hover:scale-105 transition-transform">
+              P
            </Link>
 
            <div className="w-px h-6 bg-black/10 mx-1" />
@@ -61,6 +62,7 @@ export function Layout() {
            </button>
         </motion.div>
       </div>
+      <ToastContainer />
     </div>
   )
 }
